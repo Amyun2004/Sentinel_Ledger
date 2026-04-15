@@ -1,25 +1,38 @@
 package com.sentinel.ledger.cache;
 
-
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.serializer.StringRedisSerializer;
+import org.springframework.stereotype.Service;
 
-@Configuration
+import java.time.Duration;
+import java.util.UUID;
+
+@Service
 public class IdempotencyService {
-    @Bean
-    public RedisTemplate<String, String> redisTemplate(
-            RedisConnectionFactory connection
-    ){
-        RedisTemplate<String, String> template = new RedisTemplate<>();
-        template.setConnectionFactory(connection);
-        template.setKeySerializer(new StringRedisSerializer());
-        template.setValueSerializer(new StringRedisSerializer());
-        template.afterPropertiesSet();
 
-        return template;
+    private static final Logger log = LoggerFactory.getLogger(IdempotencyService.class);
+    private static final String KEY_PREFIX = "idempotency:";
+    private static final Duration TTL = Duration.ofHours(24);
+
+    private final RedisTemplate<String, String> redisTemplate;
+
+    public IdempotencyService(RedisTemplate<String, String> redisTemplate) {
+        this.redisTemplate = redisTemplate;
     }
 
+    public boolean exists(String idempotencyKey) {
+        String fullKey = KEY_PREFIX + idempotencyKey;
+        boolean found = Boolean.TRUE.equals(redisTemplate.hasKey(fullKey));
+        if (found) {
+            log.debug("Idempotency key already exists: {}", idempotencyKey);
+        }
+        return found;
+    }
+
+    public void markProcessed(String idempotencyKey, UUID transactionId) {
+        String fullKey = KEY_PREFIX + idempotencyKey;
+        redisTemplate.opsForValue().set(fullKey, transactionId.toString(), TTL);
+        log.debug("Marked idempotency key as processed: {} -> {}", idempotencyKey, transactionId);
+    }
 }
