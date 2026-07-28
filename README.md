@@ -29,7 +29,7 @@ Based on the repository structure, the application is broken down into several c
 
 
 
-## 🛠 Technology Stack
+##  Technology Stack
 
 * **Language:** Java
 
