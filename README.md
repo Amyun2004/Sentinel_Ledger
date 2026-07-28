@@ -6,7 +6,7 @@ Based on the directory structure and files you provided, here is a comprehensive
 
 Sentinel Ledger is a Java-based application designed for robust transaction processing and event-driven messaging. The project utilizes a structured backend architecture, integrating caching, messaging, and database migrations to securely manage financial ledgers.
 
-## 🏗 Project Architecture & Features
+##  Project Architecture & Features
 
 Based on the repository structure, the application is broken down into several core domains:
 
@@ -50,7 +50,7 @@ Based on the repository structure, the application is broken down into several c
 
 
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
